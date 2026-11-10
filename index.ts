@@ -2,7 +2,7 @@
  * pi-rex-subagents — orchestrator side.
  *
  * Registers `subagent`, `subagent_resume`, `subagent_interrupt`, `subagents_list`
- * and the `/subagent`, `/iterate` commands when pi is running inside a Rex
+ * and the `/subagent` command when pi is running inside a Rex
  * terminal. Each spawned child is one Rex block beside this one, one `rex wait`,
  * and one steer message back when it ends (see src/watcher.ts, src/messages.ts).
  *
@@ -189,7 +189,6 @@ const SubagentParams = Type.Object({
   skills: Type.Optional(Type.String({ description: "Comma-separated skills the sub-agent is told to read before starting (overrides the agent's)" })),
   tools: Type.Optional(Type.String({ description: "Comma-separated tool allowlist (overrides the agent's)" })),
   cwd: Type.Optional(Type.String({ description: "Working directory for the sub-agent (default: yours)" })),
-  fork: Type.Optional(Type.Boolean({ description: "Fork this conversation: the sub-agent starts with your full context" })),
   autoExit: Type.Optional(
     Type.Boolean({
       description:
@@ -319,13 +318,6 @@ function registerCommands(pi: ExtensionAPI): void {
       const task = i === -1 ? `You are the ${agent} agent. Wait for instructions.` : t.slice(i + 1).trim();
       if (!loadAgentDefinition(agent, ctx.cwd)) return void ctx.ui.notify(`Agent "${agent}" not found`, "error");
       pi.sendUserMessage(`Use subagent with agent: "${agent}", name: "${agent[0].toUpperCase()}${agent.slice(1)}", task: ${JSON.stringify(task)}`);
-    },
-  });
-  pi.registerCommand("iterate", {
-    description: "Fork this session into an interactive sub-agent pane: /iterate [task]",
-    handler: async (args) => {
-      const task = args.trim() || "The user wants to do some hands-on work. Help them with whatever they need.";
-      pi.sendUserMessage(`Use subagent to fork this session: fork: true, autoExit: false, name: "Iterate", task: ${JSON.stringify(task)}`);
     },
   });
 }

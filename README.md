@@ -71,7 +71,7 @@ Start pi in a Rex pane. The tools and commands below appear automatically.
 | `subagents_list` | List agent definitions and currently running children. |
 
 `subagent` parameters: `name`, `task`, and optional `agent`, `systemPrompt`, `model`
-(`provider/id`), `thinking`, `skills`, `tools`, `cwd`, `fork`, `autoExit`. Every
+(`provider/id`), `thinking`, `skills`, `tools`, `cwd`, `autoExit`. Every
 optional parameter overrides the agent definition for that one call.
 
 **`autoExit`** decides whether the child closes its own pane when its task is done.
@@ -81,8 +81,11 @@ then stays until it calls `subagent_done` or you quit it (`/quit`, Ctrl+D). Eith
 way you get a steer: the summary, or the honest "closed by user, no subagent_done"
 with its last message.
 
-Commands: `/subagent <agent> [task]` spawns a named agent; `/iterate [task]` forks
-the current conversation into an open pane.
+Command: `/subagent <agent> [task]` spawns a named agent.
+
+There is deliberately no way to fork the current conversation into a child. A forked
+child inherits the parent's whole context window and runs out of room; give children
+a self-contained task instead.
 
 ## Agent definitions
 
@@ -99,7 +102,7 @@ tools: read, bash
 spawning: false        # deny the subagent* tools to this child
 auto-exit: true
 system-prompt: replace # or append; omit to put the body in the first message instead
-session-mode: standalone   # or lineage-only / fork
+session-mode: standalone   # or lineage-only (records parentSession; copies nothing)
 ---
 Role instructions…
 ```
@@ -146,7 +149,7 @@ src/watcher.ts               await rex wait → read transcript → classify
 src/handoff.ts               the child↔parent contract + transcript reader
 src/spawn.ts                 agent defs + params → session path, artifacts, argv
 src/agents.ts                frontmatter parsing and discovery
-src/seed.ts                  fork / lineage seeding, session id
+src/seed.ts                  lineage seeding, session id
 src/messages.ts              outcome → steer message, renderers
 src/widget.ts                running-children box
 src/active.ts                nested-orchestrator guard
@@ -156,5 +159,5 @@ See `IDEAS.md` for what's next.
 
 ## License
 
-MIT. Agent-definition semantics and the fork/lineage seeding approach follow
+MIT. Agent-definition semantics and the lineage seeding approach follow
 pi-interactive-subagents (MIT, HazAT).

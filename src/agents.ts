@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export type SessionMode = "standalone" | "lineage-only" | "fork";
+export type SessionMode = "standalone" | "lineage-only";
 
 export interface AgentDefinition {
   name: string;
@@ -63,7 +63,7 @@ export function parseAgentDefinition(content: string, fallbackName: string): Age
     spawning: bool(field(fm, "spawning")),
     autoExit: bool(field(fm, "auto-exit")),
     systemPromptMode: spm === "replace" || spm === "append" ? spm : undefined,
-    sessionMode: sm === "standalone" || sm === "lineage-only" || sm === "fork" ? sm : undefined,
+    sessionMode: sm === "standalone" || sm === "lineage-only" ? sm : undefined,
     cwd: field(fm, "cwd"),
     body: body || undefined,
     disableModelInvocation: field(fm, "disable-model-invocation")?.toLowerCase() === "true",

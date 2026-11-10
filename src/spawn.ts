@@ -2,7 +2,7 @@
 // path, artifact files, and the exact argv for `rex split`.
 //
 // The child's session path is chosen here, before it starts, so the parent can
-// read the transcript afterwards and seed it for fork/lineage modes.
+// read the transcript afterwards and seed it for lineage-only mode.
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,7 +28,6 @@ export interface SpawnParams {
   skills?: string;
   tools?: string;
   cwd?: string;
-  fork?: boolean;
   autoExit?: boolean;
 }
 
@@ -97,9 +96,9 @@ export function planSpawn(params: SpawnParams, def: AgentDefinition | null, ctx:
   const { sessionDir } = resolveChildSessionDir(cwd);
   const sessionFile = join(sessionDir, `${now.toISOString().replace(/[:.]/g, "-")}_${randomUUID()}.jsonl`);
 
-  // Bare spawns are autonomous by default; agent defs and /iterate say otherwise explicitly.
+  // Bare spawns are autonomous by default; agent defs can say otherwise.
   const autoExit = params.autoExit ?? def?.autoExit ?? true;
-  const sessionMode = params.fork ? "fork" : (def?.sessionMode ?? "standalone");
+  const sessionMode = def?.sessionMode ?? "standalone";
   const files: ChildPlan["files"] = [];
 
   // ── task message ──
@@ -115,16 +114,10 @@ export function planSpawn(params: SpawnParams, def: AgentDefinition | null, ctx:
   const roleInSystemPrompt = Boolean(def?.systemPromptMode && role);
 
   const skills = skillsLine(params.skills ?? def?.skills);
-  let taskArg: string;
-  if (sessionMode === "fork") {
-    // the child already has the conversation
-    taskArg = [skills, params.task].filter(Boolean).join("\n\n");
-  } else {
-    const text = [!roleInSystemPrompt && role, modeHint, skills, params.task, handoffHint].filter(Boolean).join("\n\n");
-    const file = join(ctx.artifactDir, "context", `${name}-${stamp(now)}.md`);
-    files.push({ path: file, content: text });
-    taskArg = `@${file}`;
-  }
+  const text = [!roleInSystemPrompt && role, modeHint, skills, params.task, handoffHint].filter(Boolean).join("\n\n");
+  const taskFile = join(ctx.artifactDir, "context", `${name}-${stamp(now)}.md`);
+  files.push({ path: taskFile, content: text });
+  const taskArg = `@${taskFile}`;
 
   // ── pi argv ──
   const pi = [ctx.piBin ?? "pi", "--session", sessionFile, "-e", CHILD_EXTENSION];
