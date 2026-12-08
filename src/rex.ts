@@ -10,7 +10,6 @@ import { execFile, spawn } from "node:child_process";
 import { join } from "node:path";
 
 export interface RexEnv {
-  REX_SESSION?: string;
   REX_BLOCK?: string;
   REX_BIN_DIR?: string;
   REX_BIN?: string;
@@ -18,7 +17,7 @@ export interface RexEnv {
 
 /** True when this process was started inside a Rex terminal. */
 export function insideRex(env: RexEnv = process.env): boolean {
-  return Boolean(env.REX_SESSION && env.REX_BLOCK);
+  return Boolean(env.REX_BLOCK);
 }
 
 /** The `rex` that matches the running server, falling back to PATH. */
